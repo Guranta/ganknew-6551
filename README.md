@@ -31,10 +31,40 @@ docker compose up -d --build
 ```
 
 ### 4. 首次设置
-访问 `http://你的服务器IP:8000`，会自动跳转到初始化页面：
+访问 `http://你的服务器IP`，会自动跳转到初始化页面：
 1. 设置访问密码
 2. 填入 6551 API Token（从 https://6551.io/mcp 获取）
 3. 完成 — WebSocket 自动连接，开始监控
+
+---
+
+## 绑定域名 + HTTPS
+
+### 1. DNS 解析
+在你的域名服务商添加 A 记录：
+```
+类型: A
+主机: news（或 @）
+记录值: 你的服务器IP
+```
+
+### 2. 申请 SSL 证书
+```bash
+./scripts/setup-ssl.sh news.example.com
+```
+脚本会自动：
+- 申请 Let's Encrypt 免费证书
+- 切换 Nginx 到 HTTPS 模式
+- HTTP 自动跳转 HTTPS
+- 重启服务
+
+完成后访问 `https://news.example.com` 即可。
+
+### 3. 证书自动续期（可选）
+```bash
+# 添加定时任务，每天凌晨 3 点检查续期
+(crontab -l 2>/dev/null; echo "0 3 * * * cd $(pwd) && docker compose run --rm certbot renew --quiet && docker compose restart nginx") | crontab -
+```
 
 ## 后续配置
 
