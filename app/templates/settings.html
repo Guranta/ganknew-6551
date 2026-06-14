@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-layout">
+    <nav class="sidebar">
+        <div class="sidebar-brand">GANKNEWS</div>
+        <a href="/" class="nav-item {% if active_page == 'feed' %}active{% endif %}"><span class="nav-item-icon">📡</span> FEED</a>
+        <a href="/accounts" class="nav-item {% if active_page == 'accounts' %}active{% endif %}"><span class="nav-item-icon">👥</span> 账户</a>
+        <a href="/history" class="nav-item {% if active_page == 'history' %}active{% endif %}"><span class="nav-item-icon">📜</span> 历史</a>
+        <a href="/export" class="nav-item {% if active_page == 'export' %}active{% endif %}"><span class="nav-item-icon">📤</span> 导出</a>
+        <a href="/settings" class="nav-item {% if active_page == 'settings' %}active{% endif %}"><span class="nav-item-icon">⚙️</span> 设置</a>
+    </nav>
+
+    <main class="main-content">
+        <h1 style="font-size:24px;font-weight:700;text-transform:uppercase;margin-bottom:4px">设置</h1>
+        <p style="font-size:13px;opacity:0.6;font-family:var(--font-mono);margin-bottom:20px">管理 API Token、Telegram 推送和密码</p>
+
+        <!-- 6551 API TOKEN -->
+        <div class="card-brutal" style="padding:20px;margin-bottom:20px">
+            <div style="font-weight:700;font-size:16px;margin-bottom:14px">🔑 6551 API Token</div>
+            <div id="token-status" style="margin-bottom:14px"></div>
+            <form onsubmit="event.preventDefault();updateToken(this)" class="auth-form">
+                <input class="input-brutal" type="text" name="twitter_token" placeholder="输入新的 6551 API Token" required>
+                <div style="font-size:12px;opacity:0.6;font-family:var(--font-mono)">
+                    从 <a href="https://6551.io/mcp" target="_blank" style="text-decoration:underline">6551.io/mcp</a> 获取 Token。保存后 WebSocket 将自动重连。
+                </div>
+                <button type="submit" class="btn-brutal btn-brutal-primary">保存 Token</button>
+            </form>
+        </div>
+
+        <!-- TELEGRAM -->
+        <div class="card-brutal" style="padding:20px;margin-bottom:20px;background:var(--cyan)">
+            <div style="font-weight:700;font-size:16px;margin-bottom:14px">📨 Telegram 推送</div>
+            <form onsubmit="event.preventDefault();updateTelegram(this)" class="auth-form">
+                <div>
+                    <label class="form-label">Bot Token</label>
+                    <input class="input-brutal" type="text" name="tg_bot_token" id="tg_bot_token" placeholder="从 @BotFather 获取">
+                </div>
+                <div>
+                    <label class="form-label">Chat ID / Channel</label>
+                    <input class="input-brutal" type="text" name="tg_chat_id" id="tg_chat_id" placeholder="例如 -1001234567890 或 @channelname">
+                </div>
+                <label class="checkbox-brutal">
+                    <input type="checkbox" name="tg_enabled" id="tg_enabled"> 启用 Telegram 推送
+                </label>
+                <div style="display:flex;gap:8px">
+                    <button type="submit" class="btn-brutal">保存设置</button>
+                    <button type="button" class="btn-brutal btn-brutal-primary" onclick="testTelegram()">测试推送</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="card-brutal" style="padding:20px;margin-bottom:20px">
+            <div style="font-weight:700;font-size:16px;margin-bottom:14px">🔒 修改访问密码</div>
+            <form onsubmit="event.preventDefault();updatePassword(this)" class="auth-form">
+                <input class="input-brutal" type="password" name="new_password" placeholder="新密码（至少4位）" required minlength="4">
+                <button type="submit" class="btn-brutal">更新密码</button>
+            </form>
+        </div>
+
+        <!-- LOGOUT -->
+        <form action="/api/logout" method="POST" style="margin-top:32px">
+            <button type="submit" class="btn-brutal btn-brutal-danger" style="width:100%;padding:14px">
+                退出登录
+            </button>
+        </form>
+    </main>
+</div>
+
+<script>
+// Load settings on page load
+fetch('/api/settings').then(r => r.json()).then(data => {
+    const statusEl = document.getElementById('token-status');
+    if (data.has_twitter_token) {
+        statusEl.innerHTML = '<span class="badge-active" style="padding:4px 12px">已配置</span> <span class="text-mono" style="font-size:12px;opacity:0.6">' + data.twitter_token_preview + '</span>';
+    } else {
+        statusEl.innerHTML = '<span class="badge-inactive" style="padding:4px 12px;background:var(--pink)">未配置</span>';
+    }
+
+    document.getElementById('tg_bot_token').value = data.tg_bot_token || '';
+    document.getElementById('tg_chat_id').value = data.tg_chat_id || '';
+    document.getElementById('tg_enabled').checked = data.tg_enabled;
+});
+</script>
+{% endblock %}

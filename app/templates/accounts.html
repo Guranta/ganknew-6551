@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-layout">
+    <nav class="sidebar">
+        <div class="sidebar-brand">GANKNEWS</div>
+        <a href="/" class="nav-item {% if active_page == 'feed' %}active{% endif %}"><span class="nav-item-icon">📡</span> FEED</a>
+        <a href="/accounts" class="nav-item {% if active_page == 'accounts' %}active{% endif %}"><span class="nav-item-icon">👥</span> 账户</a>
+        <a href="/history" class="nav-item {% if active_page == 'history' %}active{% endif %}"><span class="nav-item-icon">📜</span> 历史</a>
+        <a href="/export" class="nav-item {% if active_page == 'export' %}active{% endif %}"><span class="nav-item-icon">📤</span> 导出</a>
+        <a href="/settings" class="nav-item {% if active_page == 'settings' %}active{% endif %}"><span class="nav-item-icon">⚙️</span> 设置</a>
+    </nav>
+
+    <main class="main-content">
+        {% if not has_token %}
+        <div class="token-banner">
+            <span>⚠ 尚未配置 6551 API Token</span>
+            <a href="/settings" class="btn-brutal btn-brutal-sm btn-brutal-primary">前往设置 →</a>
+        </div>
+        {% endif %}
+
+        <h1 style="font-size:24px;font-weight:700;text-transform:uppercase;margin-bottom:4px">账户管理</h1>
+        <p style="font-size:13px;opacity:0.6;font-family:var(--font-mono);margin-bottom:20px">添加、编辑或删除监控的推特账户</p>
+
+        <!-- ADD SINGLE ACCOUNT -->
+        <div class="card-brutal" style="padding:20px;margin-bottom:20px">
+            <div style="font-weight:700;font-size:16px;margin-bottom:14px">添加监控账户</div>
+            <form onsubmit="event.preventDefault();addAccount(this)" class="auth-form">
+                <div class="form-row">
+                    <input class="input-brutal" type="text" name="username" placeholder="推特用户名（不含@）" required>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_new_tweet" checked> 新推文</label>
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_reply" checked> 回复</label>
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_quote" checked> 引用</label>
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_retweet" checked> 转发</label>
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_new_follower"> 新关注者</label>
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_unfollower"> 取关</label>
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_ca"> CA地址</label>
+                    <label class="checkbox-brutal"><input type="checkbox" name="watch_profile_update" checked> 资料变更</label>
+                </div>
+                <button type="submit" class="btn-brutal btn-brutal-primary">+ 添加</button>
+            </form>
+        </div>
+
+        <!-- BATCH IMPORT -->
+        <div class="card-brutal" style="padding:20px;margin-bottom:20px;background:var(--yellow)">
+            <div style="font-weight:700;font-size:16px;margin-bottom:14px">批量导入</div>
+            <form onsubmit="event.preventDefault();batchImport(this)" class="auth-form">
+                <textarea class="input-brutal" name="usernames" placeholder="每行一个用户名，例如：&#10;elonmusk&#10;VitalikButerin&#10;caborch" rows="6"></textarea>
+                <div style="font-size:12px;opacity:0.6;font-family:var(--font-mono)">导入的账户默认监控：新推文、回复、引用、转发、资料变更</div>
+                <button type="submit" class="btn-brutal">批量导入 →</button>
+            </form>
+        </div>
+
+        <!-- ACCOUNT LIST -->
+        <div style="font-weight:700;font-size:16px;margin-bottom:14px;text-transform:uppercase">当前监控 ({{ accounts|length }})</div>
+
+        {% if accounts %}
+        <div style="overflow-x:auto">
+            <table class="account-table">
+                <thead>
+                    <tr>
+                        <th>用户</th>
+                        <th>粉丝</th>
+                        <th>监控项</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in accounts %}
+                    <tr data-account="{{ a.username }}">
+                        <td>
+                            <div style="font-weight:700">{{ a.display_name or a.username }}</div>
+                            <div style="font-family:var(--font-mono);font-size:11px;opacity:0.5">@{{ a.username }}</div>
+                        </td>
+                        <td class="text-mono" style="font-size:12px">{{ "{:,}".format(a.follower_count) if a.follower_count else '-' }}</td>
+                        <td style="font-size:11px;font-family:var(--font-mono)">
+                            {% if a.watch_new_tweet %}推文 {% endif %}
+                            {% if a.watch_reply %}回复 {% endif %}
+                            {% if a.watch_quote %}引用 {% endif %}
+                            {% if a.watch_retweet %}转发 {% endif %}
+                            {% if a.watch_new_follower %}关注 {% endif %}
+                            {% if a.watch_ca %}CA {% endif %}
+                        </td>
+                        <td>
+                            {% if a.is_active %}
+                            <span class="badge-active">ACTIVE</span>
+                            {% else %}
+                            <span class="badge-inactive">OFF</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn-brutal btn-brutal-sm btn-brutal-danger" onclick="deleteAccount('{{ a.username }}')">删除</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-brutal-sm" style="padding:40px;text-align:center">
+            <div style="font-size:36px;margin-bottom:8px">👥</div>
+            <div style="font-weight:700;margin-bottom:4px">暂无监控账户</div>
+            <div style="font-size:13px;opacity:0.6">在上方添加你的第一个监控账户</div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

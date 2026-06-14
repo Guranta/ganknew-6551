@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-title">GANKNEWS</div>
+        <div class="auth-subtitle">输入密码登录</div>
+        <form class="auth-form" action="/api/login" method="POST">
+            <div>
+                <input class="input-brutal" type="password" name="password" placeholder="访问密码" required autofocus>
+            </div>
+            <button type="submit" class="btn-brutal btn-brutal-primary" style="width:100%;padding:14px">
+                登录 →
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

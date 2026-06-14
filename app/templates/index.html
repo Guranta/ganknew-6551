@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-layout">
+    <!-- LEFT SIDEBAR -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">GANKNEWS</div>
+        <a href="/" class="nav-item {% if active_page == 'feed' %}active{% endif %}">
+            <span class="nav-item-icon">📡</span> FEED
+        </a>
+        <a href="/accounts" class="nav-item {% if active_page == 'accounts' %}active{% endif %}">
+            <span class="nav-item-icon">👥</span> 账户
+        </a>
+        <a href="/history" class="nav-item {% if active_page == 'history' %}active{% endif %}">
+            <span class="nav-item-icon">📜</span> 历史
+        </a>
+        <a href="/export" class="nav-item {% if active_page == 'export' %}active{% endif %}">
+            <span class="nav-item-icon">📤</span> 导出
+        </a>
+        <a href="/settings" class="nav-item {% if active_page == 'settings' %}active{% endif %}">
+            <span class="nav-item-icon">⚙️</span> 设置
+        </a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        {% if not has_token %}
+        <div class="token-banner">
+            <span>⚠ 尚未配置 6551 API Token，实时监控功能不可用</span>
+            <a href="/settings" class="btn-brutal btn-brutal-sm btn-brutal-primary">前往设置 →</a>
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom:20px">
+            <h1 style="font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:0.02em">实时 FEED</h1>
+            <p style="font-size:13px;opacity:0.6;font-family:var(--font-mono)">监控账户的最新动态</p>
+        </div>
+
+        <div id="feed-container">
+            {% if tweets %}
+                {% for t in tweets %}
+                <div class="tweet-card">
+                    <div class="tweet-header">
+                        <div class="tweet-avatar">{{ (t.display_name or t.username or '?')[0]|upper }}</div>
+                        <div class="tweet-user-info">
+                            <div class="tweet-display-name">{{ t.display_name or t.username }}</div>
+                            <div class="tweet-username">@{{ t.username }}</div>
+                        </div>
+                        {% if t.event_type %}
+                        <span class="tag-brutal tweet-event-tag">{{ t.event_type }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="tweet-content">{{ t.content }}</div>
+                    {% if t.media_urls and t.media_urls|length > 0 %}
+                    <div class="tweet-media {{ 'single' if t.media_urls|length == 1 }}">
+                        {% for url in t.media_urls[:4] %}
+                        <img src="{{ url }}" loading="lazy" onerror="this.style.display='none'">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="tweet-stats">
+                        <span class="tweet-stat">❤️ {{ t.favorite_count }}</span>
+                        <span class="tweet-stat">🔁 {{ t.retweet_count }}</span>
+                        <span class="tweet-stat">💬 {{ t.reply_count }}</span>
+                        <span class="tweet-time">{{ t.received_at }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div id="feed-empty" class="card-brutal-sm" style="padding:40px;text-align:center">
+                    <div style="font-size:40px;margin-bottom:12px">📡</div>
+                    <div style="font-weight:700;font-size:16px;margin-bottom:4px">等待实时推文...</div>
+                    <div style="font-size:13px;opacity:0.6">添加监控账户后，新推文将实时显示在这里</div>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="right-sidebar">
+        <div class="right-section">
+            <div class="right-title">统计</div>
+            <div class="stat-box">
+                <div class="stat-value">{{ account_count }}</div>
+                <div class="stat-label">监控账户</div>
+            </div>
+            <div class="stat-box" style="background:var(--yellow)">
+                <div class="stat-value">{{ today_count }}</div>
+                <div class="stat-label">缓存推文</div>
+            </div>
+        </div>
+
+        {% if accounts %}
+        <div class="right-section">
+            <div class="right-title">监控列表</div>
+            {% for a in accounts %}
+            <a href="/history?username={{ a.username }}" class="mini-account">
+                <div class="mini-account-dot">
+                    {% if a.avatar_url %}
+                    <img src="{{ a.avatar_url }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    {% else %}
+                    {{ a.username[0]|upper }}
+                    {% endif %}
+                </div>
+                <div>
+                    <div style="font-weight:600;font-size:13px">{{ a.display_name or a.username }}</div>
+                    <div style="font-family:var(--font-mono);font-size:11px;opacity:0.5">@{{ a.username }}</div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

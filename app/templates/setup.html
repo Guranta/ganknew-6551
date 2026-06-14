@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-title">GANKNEWS</div>
+        <div class="auth-subtitle">首次设置 — 创建管理员密码并填入 6551 API Token</div>
+        <form class="auth-form" action="/api/setup" method="POST">
+            <div>
+                <label class="form-label">访问密码</label>
+                <input class="input-brutal" type="password" name="password" placeholder="设置你的访问密码" required minlength="4">
+            </div>
+            <div>
+                <label class="form-label">6551 API Token</label>
+                <input class="input-brutal" type="text" name="twitter_token" placeholder="从 6551.io/mcp 获取" required>
+            </div>
+            <button type="submit" class="btn-brutal btn-brutal-primary" style="width:100%;padding:14px">
+                完成设置 →
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
